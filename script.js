@@ -2,15 +2,25 @@
 const navToggle = document.getElementById("nav-toggle");
 const navLinks = document.querySelector(".nav-links");
 
+function setMenuOpen(isOpen) {
+  navLinks.classList.toggle("open", isOpen);
+  navToggle.setAttribute("aria-expanded", String(isOpen));
+}
+
 navToggle.addEventListener("click", () => {
-  navLinks.classList.toggle("open");
+  setMenuOpen(!navLinks.classList.contains("open"));
 });
 
-// Close mobile menu when clicking a link
+// Close mobile menu when clicking a link or pressing Escape
 document.querySelectorAll(".nav-links a").forEach((link) => {
-  link.addEventListener("click", () => {
-    navLinks.classList.remove("open");
-  });
+  link.addEventListener("click", () => setMenuOpen(false));
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && navLinks.classList.contains("open")) {
+    setMenuOpen(false);
+    navToggle.focus();
+  }
 });
 
 // ===== Navbar scroll effect =====
@@ -33,8 +43,7 @@ const projects = [
     description:
       "Full-stack adaptive traffic simulation with a DQN-based RL agent that dynamically assigns green light durations based on real-time lane density, with ambulance and emergency vehicle priority. YOLOv8 vehicle detection feeds live counts into the RL agent, with a FastAPI backend for session management and a metrics dashboard comparing Dynamic (RL) vs Static signal timing.",
     links: [
-      { label: "Source Code", url: "#" },
-      { label: "Live Demo", url: "#" },
+      { label: "GitHub Profile", url: "https://github.com/Sonukr2004?tab=repositories" },
     ],
   },
   {
@@ -43,8 +52,7 @@ const projects = [
     description:
       "Full-stack media SaaS with video compression (up to 50% size reduction) and social media image resizing, bypassing Vercel's 4.5MB serverless limit via direct browser-to-Cloudinary uploads. AI chat assistant with multi-model fallback (Llama 3.3 70B, Mistral, Qwen) via OpenRouter, plus a daily quiz game with top-5 leaderboard using UTC-based daily restrictions.",
     links: [
-      { label: "Source Code", url: "#" },
-      { label: "Live Demo", url: "#" },
+      { label: "GitHub Profile", url: "https://github.com/Sonukr2004?tab=repositories" },
     ],
   },
   {
@@ -53,8 +61,7 @@ const projects = [
     description:
       "Real-time 3D facial landmark reconstruction pipeline using MediaPipe Face Mesh (468 landmarks) with four live visual modes (Neon, Heatmap, Hologram, Wireframe) and .OBJ/.PLY/.NPY export support. Face authentication simulating Apple Face ID and Windows Hello using OpenCV's SFace (128-D embeddings) and YuNet DNN detector, deployed on AWS EC2 with PM2 process management.",
     links: [
-      { label: "Source Code", url: "#" },
-      { label: "Live Demo", url: "#" },
+      { label: "GitHub Profile", url: "https://github.com/Sonukr2004?tab=repositories" },
     ],
   },
 ];
