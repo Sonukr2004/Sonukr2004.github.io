@@ -523,6 +523,11 @@ ul {
   justify-content: center;
 }
 
+.footer .btn-outline {
+  margin-top: 1rem;
+  display: inline-block;
+}
+
 .footer-links a {
   font-size: 0.85rem;
   color: var(--muted);

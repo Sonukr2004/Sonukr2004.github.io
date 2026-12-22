@@ -28,33 +28,33 @@ window.addEventListener("scroll", () => {
 // ===== Projects data =====
 const projects = [
   {
-    title: "E-Commerce Platform",
-    tag: "React • Node.js • Stripe",
+    title: "Smart Adaptive Traffic Optimisation System",
+    tag: "React • Python • PyTorch • YOLOv8 • FastAPI",
     description:
-      "A full-stack online store with product catalog, cart, and secure checkout using Stripe payments.",
+      "Full-stack adaptive traffic simulation with a DQN-based RL agent that dynamically assigns green light durations based on real-time lane density, with ambulance and emergency vehicle priority. YOLOv8 vehicle detection feeds live counts into the RL agent, with a FastAPI backend for session management and a metrics dashboard comparing Dynamic (RL) vs Static signal timing.",
     links: [
+      { label: "Source Code", url: "#" },
       { label: "Live Demo", url: "#" },
-      { label: "GitHub", url: "#" },
     ],
   },
   {
-    title: "Task Management Dashboard",
-    tag: "Vue.js • Firebase • Tailwind",
+    title: "CloudCraft Studio — AI-Powered Media SaaS",
+    tag: "Next.js 14 • Cloudinary • Clerk • Prisma • NeonDB",
     description:
-      "Collaborative task board with real-time updates, drag-and-drop, and team workspaces.",
+      "Full-stack media SaaS with video compression (up to 50% size reduction) and social media image resizing, bypassing Vercel's 4.5MB serverless limit via direct browser-to-Cloudinary uploads. AI chat assistant with multi-model fallback (Llama 3.3 70B, Mistral, Qwen) via OpenRouter, plus a daily quiz game with top-5 leaderboard using UTC-based daily restrictions.",
     links: [
+      { label: "Source Code", url: "#" },
       { label: "Live Demo", url: "#" },
-      { label: "GitHub", url: "#" },
     ],
   },
   {
-    title: "Weather App",
-    tag: "JavaScript • OpenWeather API",
+    title: "3D Face Reconstruction & Authentication System",
+    tag: "Python • Streamlit • OpenCV • MediaPipe • AWS",
     description:
-      "Minimalist weather application with 7-day forecast, location search, and dark mode.",
+      "Real-time 3D facial landmark reconstruction pipeline using MediaPipe Face Mesh (468 landmarks) with four live visual modes (Neon, Heatmap, Hologram, Wireframe) and .OBJ/.PLY/.NPY export support. Face authentication simulating Apple Face ID and Windows Hello using OpenCV's SFace (128-D embeddings) and YuNet DNN detector, deployed on AWS EC2 with PM2 process management.",
     links: [
+      { label: "Source Code", url: "#" },
       { label: "Live Demo", url: "#" },
-      { label: "GitHub", url: "#" },
     ],
   },
 ];
