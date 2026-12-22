@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sonu Kumar | 3D Forest Portfolio</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { margin: 0; overflow: hidden; background: #87CEEB; font-family: 'Inter', system-ui, sans-serif; }
+    #canvas-container { width: 100vw; height: 100vh; display: block; }
+
+    /* Scroll spacer so the page is scrollable */
+    #scroll-spacer { height: 300vh; width: 100%; }
+
+    /* Overlay UI */
+    .ui-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+    .skip-btn { position: fixed; top: 1rem; right: 1rem; z-index: 20; pointer-events: auto; background: rgba(255,255,255,0.9); border: none; padding: 0.6rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .skip-btn:hover { background: #fff; }
+
+    .card { position: fixed; pointer-events: auto; width: 320px; padding: 1.5rem; background: rgba(255,255,255,0.95); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .card.visible { opacity: 1; transform: translateY(0); }
+    .card h2 { margin-bottom: 0.5rem; color: #2d5a27; font-size: 1.5rem; }
+    .card p { color: #444; line-height: 1.5; font-size: 0.95rem; }
+    .card a { color: #2d5a27; text-decoration: underline; }
+
+    /* Loading screen */
+    #loader { position: fixed; inset: 0; background: #2d5a27; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; transition: opacity 0.8s ease; }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+    #loader .spinner { width: 48px; height: 48px; border: 4px solid rgba(255,255,255,0.3); border-top: 4px solid #fff; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 1rem; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <div id="loader">
+    <div class="spinner"></div>
+    <div>Loading forest...</div>
+  </div>
+
+  <div class="ui-overlay">
+    <button class="skip-btn" onclick="location.href='index.html'">Skip to plain view</button>
+  </div>
+
+  <div id="canvas-container"></div>
+  <div id="scroll-spacer"></div>
+
+  <div class="card" id="card-intro" style="top: 10vh; left: 5%;">
+    <h2>Sonu Kumar</h2>
+    <p>AI &amp; Data Science student at Ramaiah Institute of Technology. Building full-stack apps, AI product interfaces, and developer tools.</p>
+  </div>
+
+  <div class="card" id="card-about" style="top: 40vh; right: 5%;">
+    <h2>About &amp; Education</h2>
+    <p>B.E in Artificial Intelligence &amp; Data Science (2023–2027), CGPA 9.35/10.<br>Research Intern at Mextropic AI · AI Intern at Outlier AI.</p>
+  </div>
+
+  <div class="card" id="card-projects" style="top: 70vh; left: 5%;">
+    <h2>Projects</h2>
+    <p>Smart Adaptive Traffic Optimisation · CloudCraft Studio AI Media SaaS · 3D Face Reconstruction &amp; Authentication.</p>
+  </div>
+
+  <div class="card" id="card-internships" style="top: 110vh; right: 5%;">
+    <h2>Internships</h2>
+    <p>Mextropic AI (Oct 2025 – Feb 2026) · Outlier AI (Mar 2024 – Jul 2024).</p>
+  </div>
+
+  <div class="card" id="card-skills" style="top: 140vh; left: 5%;">
+    <h2>Skills</h2>
+    <p>C, C++, JavaScript, Python · React, Next.js, Tailwind · AWS, Postgres, MongoDB · PyTorch, YOLOv8, MediaPipe, OpenCV.</p>
+  </div>
+
+  <div class="card" id="card-contact" style="top: 170vh; right: 5%;">
+    <h2>Resume &amp; Contact</h2>
+    <p><a href="mailto:mithukumar825267@gmail.com">mithukumar825267@gmail.com</a><br><a href="https://github.com/Sonukr2004" target="_blank">github.com/Sonukr2004</a><br><a href="resume.pdf" download>Download Resume</a></p>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script>
+    // ===== Step 1: Ground, path, and fox walking on scroll =====
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87CEEB);
+    scene.fog = new THREE.Fog(0x87CEEB, 20, 120);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(0, 6, 12);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    container.appendChild(renderer.domElement);
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(ambientLight);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    dirLight.position.set(10, 20, 10);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
+
+    // Ground
+    const groundGeo = new THREE.PlaneGeometry(200, 200);
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x567d46 });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Path (a winding curve as a thin mesh strip)
+    const pathCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.05, 0),
+      new THREE.Vector3(5, 0.05, -15),
+      new THREE.Vector3(-8, 0.05, -35),
+      new THREE.Vector3(12, 0.05, -55),
+      new THREE.Vector3(-10, 0.05, -75),
+      new THREE.Vector3(15, 0.05, -95),
+      new THREE.Vector3(-5, 0.05, -115),
+    ]);
+
+    const pathPoints = pathCurve.getPoints(100);
+    const pathGeo = new THREE.BufferGeometry().setFromPoints(pathPoints);
+    const pathMat = new THREE.LineBasicMaterial({ color: 0x3e4a3a });
+    const pathLine = new THREE.Line(pathGeo, pathMat);
+    scene.add(pathLine);
+
+    // Fox
+    let fox = null;
+    let foxMixer = null;
+    let walkAction = null;
+    const loader = new THREE.GLTFLoader();
+    loader.load('assets/models/fox.glb', (gltf) => {
+      fox = gltf.scene;
+      fox.scale.set(0.6, 0.6, 0.6);
+      fox.position.copy(pathPoints[0]);
+      fox.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+      });
+      scene.add(fox);
+
+      foxMixer = new THREE.AnimationMixer(fox);
+      walkAction = foxMixer.clipAction(gltf.animations.find(a => a.name === 'Walk'));
+      walkAction.play();
+
+      document.getElementById('loader').classList.add('hidden');
+    });
+
+    // Scroll-driven fox movement
+    const stops = [0, 17, 33, 50, 67, 83, 100];
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    ScrollTrigger.create({
+      trigger: '#scroll-spacer',
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 1,
+      onUpdate: (self) => {
+        const p = self.progress; // 0 to 1
+        const idx = Math.floor(p * (pathPoints.length - 1));
+        const clamped = Math.min(idx, pathPoints.length - 1);
+        if (fox) {
+          fox.position.copy(pathPoints[clamped]);
+          const next = pathPoints[Math.min(clamped + 1, pathPoints.length - 1)];
+          fox.lookAt(next);
+          fox.rotation.x = 0;
+          fox.rotation.z = 0;
+        }
+        camera.position.lerp(new THREE.Vector3(fox ? fox.position.x : 0, 6, (fox ? fox.position.z : 0) + 10), 0.1);
+        camera.lookAt(fox ? fox.position : new THREE.Vector3(0, 0, 0));
+      }
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (foxMixer) foxMixer.update(0.016);
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
