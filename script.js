@@ -83,20 +83,24 @@ projects.forEach((p) => {
 // ===== Contact form =====
 const contactForm = document.getElementById("contact-form");
 contactForm.addEventListener("submit", (e) => {
-  e.preventDefault();
   const btn = contactForm.querySelector('button[type="submit"]');
   const originalText = btn.textContent;
   btn.textContent = "Sending...";
   btn.disabled = true;
 
-  setTimeout(() => {
-    btn.textContent = "Message Sent! ✓";
+  // If using Formspree, the form submits normally. The reset below only runs
+  // if the form action is still the placeholder (simulation mode).
+  if (contactForm.action.includes("YOUR_FORM_ID")) {
+    e.preventDefault();
     setTimeout(() => {
-      btn.textContent = originalText;
-      btn.disabled = false;
-      contactForm.reset();
-    }, 1500);
-  }, 1000);
+      btn.textContent = "Message Sent! ✓";
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.disabled = false;
+        contactForm.reset();
+      }, 1500);
+    }, 1000);
+  }
 });
 
 // ===== Year =====
