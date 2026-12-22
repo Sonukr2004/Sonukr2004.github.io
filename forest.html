@@ -230,7 +230,7 @@
       document.getElementById('loader').classList.add('hidden');
     },
     (xhr) => {
-      const pct = Math.round((xhr.loaded / xhr.total) * 100);
+      const pct = Math.min(100, Math.round((xhr.loaded / Math.max(xhr.total, 1)) * 100));
       document.getElementById('loader-bar').style.width = pct + '%';
       document.getElementById('loader-text').textContent = `Loading forest... ${pct}%`;
     }
