@@ -35,34 +35,6 @@
       pointer-events: none;
     }
 
-    /* Top bar */
-    .ui-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      padding: 1rem 1.25rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      pointer-events: none;
-      z-index: 20;
-    }
-
-    .brand-pill {
-      pointer-events: auto;
-      background: rgba(15, 23, 42, 0.78);
-      color: #f8fafc;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      padding: 0.5rem 0.95rem;
-      border-radius: 999px;
-      font-size: 0.875rem;
-      font-weight: 600;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      letter-spacing: -0.01em;
-    }
-
     /* Progress & stop navigation dots */
     .stop-nav {
       position: fixed;
@@ -291,10 +263,6 @@
       <div id="loader-bar"></div>
     </div>
   </div>
-
-  <header class="ui-overlay">
-    <span class="brand-pill">Sonu Kumar · Forest Trail</span>
-  </header>
 
   <nav class="stop-nav" aria-label="Portfolio sections">
     <button class="stop-dot active" type="button" data-progress="0" aria-label="Intro"></button>
