@@ -84,219 +84,227 @@
     <p><a href="mailto:mithukumar825267@gmail.com">mithukumar825267@gmail.com</a><br><a href="https://github.com/Sonukr2004" target="_blank">github.com/Sonukr2004</a><br><a href="resume.pdf" download>Download Resume</a></p>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-  <script>
-    // ===== Step 1: Ground, path, and fox walking on scroll =====
-    const container = document.getElementById('canvas-container');
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x87CEEB);
-    scene.fog = new THREE.Fog(0x87CEEB, 20, 120);
-
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
-    camera.position.set(0, 6, 12);
-    camera.lookAt(0, 0, 0);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    container.appendChild(renderer.domElement);
-
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-    scene.add(ambientLight);
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
-    dirLight.position.set(10, 20, 10);
-    dirLight.castShadow = true;
-    scene.add(dirLight);
-
-    // Ground
-    const groundGeo = new THREE.PlaneGeometry(200, 200);
-    const groundMat = new THREE.MeshStandardMaterial({ color: 0x567d46 });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
-
-    // Path (a winding curve as a thin mesh strip)
-    const pathCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0.05, 0),
-      new THREE.Vector3(5, 0.05, -15),
-      new THREE.Vector3(-8, 0.05, -35),
-      new THREE.Vector3(12, 0.05, -55),
-      new THREE.Vector3(-10, 0.05, -75),
-      new THREE.Vector3(15, 0.05, -95),
-      new THREE.Vector3(-5, 0.05, -115),
-    ]);
-
-    const pathPoints = pathCurve.getPoints(100);
-    const pathGeo = new THREE.BufferGeometry().setFromPoints(pathPoints);
-    const pathMat = new THREE.LineBasicMaterial({ color: 0x3e4a3a });
-    const pathLine = new THREE.Line(pathGeo, pathMat);
-    scene.add(pathLine);
-
-    // ===== Step 3: Low-poly trees scattered through the forest =====
-    const treeGroup = new THREE.Group();
-    scene.add(treeGroup);
-
-    function createTree(x, z) {
-      const tree = new THREE.Group();
-
-      // Trunk
-      const trunkGeo = new THREE.CylinderGeometry(0.25, 0.35, 1.2, 6);
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5d4037 });
-      const trunk = new THREE.Mesh(trunkGeo, trunkMat);
-      trunk.position.y = 0.6;
-      trunk.castShadow = true;
-      trunk.receiveShadow = true;
-      tree.add(trunk);
-
-      // Foliage layers (3 cones)
-      const foliageMat = new THREE.MeshStandardMaterial({ color: 0x2d5a27 });
-      for (let i = 0; i < 3; i++) {
-        const foliage = new THREE.Mesh(
-          new THREE.ConeGeometry(0.9 - i * 0.2, 1.0, 6),
-          foliageMat
-        );
-        foliage.position.y = 1.4 + i * 0.4;
-        foliage.castShadow = true;
-        foliage.receiveShadow = true;
-        tree.add(foliage);
-      }
-
-      tree.position.set(x, 0, z);
-      tree.rotation.y = Math.random() * Math.PI;
-      return tree;
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
     }
+  }
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { gsap } from 'https://esm.sh/gsap@3.12.2';
+  import { ScrollTrigger } from 'https://esm.sh/gsap@3.12.2/ScrollTrigger';
 
-    // Scatter trees around the path, avoiding the path itself
-    for (let i = 0; i < 60; i++) {
-      const t = Math.random();
-      const point = pathPoints[Math.floor(t * (pathPoints.length - 1))];
-      const offset = new THREE.Vector3(
-        (Math.random() - 0.5) * 20,
-        0,
-        (Math.random() - 0.5) * 20
+  gsap.registerPlugin(ScrollTrigger);
+
+  // ===== Step 1: Ground, path, and fox walking on scroll =====
+  const container = document.getElementById('canvas-container');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x87CEEB);
+  scene.fog = new THREE.Fog(0x87CEEB, 20, 120);
+
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
+  camera.position.set(0, 6, 12);
+  camera.lookAt(0, 0, 0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  container.appendChild(renderer.domElement);
+
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+  scene.add(ambientLight);
+  const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+  dirLight.position.set(10, 20, 10);
+  dirLight.castShadow = true;
+  scene.add(dirLight);
+
+  // Ground
+  const groundGeo = new THREE.PlaneGeometry(200, 200);
+  const groundMat = new THREE.MeshStandardMaterial({ color: 0x567d46 });
+  const ground = new THREE.Mesh(groundGeo, groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // Path (a winding curve as a thin mesh strip)
+  const pathCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0.05, 0),
+    new THREE.Vector3(5, 0.05, -15),
+    new THREE.Vector3(-8, 0.05, -35),
+    new THREE.Vector3(12, 0.05, -55),
+    new THREE.Vector3(-10, 0.05, -75),
+    new THREE.Vector3(15, 0.05, -95),
+    new THREE.Vector3(-5, 0.05, -115),
+  ]);
+
+  const pathPoints = pathCurve.getPoints(100);
+  const pathGeo = new THREE.BufferGeometry().setFromPoints(pathPoints);
+  const pathMat = new THREE.LineBasicMaterial({ color: 0x3e4a3a });
+  const pathLine = new THREE.Line(pathGeo, pathMat);
+  scene.add(pathLine);
+
+  // ===== Step 3: Low-poly trees scattered through the forest =====
+  const treeGroup = new THREE.Group();
+  scene.add(treeGroup);
+
+  function createTree(x, z) {
+    const tree = new THREE.Group();
+
+    // Trunk
+    const trunkGeo = new THREE.CylinderGeometry(0.25, 0.35, 1.2, 6);
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5d4037 });
+    const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+    trunk.position.y = 0.6;
+    trunk.castShadow = true;
+    trunk.receiveShadow = true;
+    tree.add(trunk);
+
+    // Foliage layers (3 cones)
+    const foliageMat = new THREE.MeshStandardMaterial({ color: 0x2d5a27 });
+    for (let i = 0; i < 3; i++) {
+      const foliage = new THREE.Mesh(
+        new THREE.ConeGeometry(0.9 - i * 0.2, 1.0, 6),
+        foliageMat
       );
-      // Keep trees away from the path center
-      if (offset.length() > 6) {
-        treeGroup.add(createTree(point.x + offset.x, point.z + offset.z));
-      }
+      foliage.position.y = 1.4 + i * 0.4;
+      foliage.castShadow = true;
+      foliage.receiveShadow = true;
+      tree.add(foliage);
     }
 
-    // A few standalone trees for visual interest
-    for (let i = 0; i < 15; i++) {
-      treeGroup.add(createTree(
-        (Math.random() - 0.5) * 140,
-        (Math.random() - 0.5) * 140
-      ));
-    }
+    tree.position.set(x, 0, z);
+    tree.rotation.y = Math.random() * Math.PI;
+    return tree;
+  }
 
-    // Fox
-    let fox = null;
-    let foxMixer = null;
-    let walkAction = null;
-    const loader = new THREE.GLTFLoader();
-    loader.load(
-      'assets/models/fox.glb',
-      (gltf) => {
-        fox = gltf.scene;
-        fox.scale.set(0.6, 0.6, 0.6);
-        fox.position.copy(pathPoints[0]);
-        fox.traverse((child) => {
-          if (child.isMesh) {
-            child.castShadow = true;
-            child.receiveShadow = true;
-          }
-        });
-        scene.add(fox);
-
-        foxMixer = new THREE.AnimationMixer(fox);
-        walkAction = foxMixer.clipAction(gltf.animations.find(a => a.name === 'Walk'));
-        walkAction.play();
-
-        document.getElementById('loader').classList.add('hidden');
-      },
-      (xhr) => {
-        const pct = Math.round((xhr.loaded / xhr.total) * 100);
-        document.getElementById('loader-bar').style.width = pct + '%';
-        document.getElementById('loader-text').textContent = `Loading forest... ${pct}%`;
-      }
+  // Scatter trees around the path, avoiding the path itself
+  for (let i = 0; i < 60; i++) {
+    const t = Math.random();
+    const point = pathPoints[Math.floor(t * (pathPoints.length - 1))];
+    const offset = new THREE.Vector3(
+      (Math.random() - 0.5) * 20,
+      0,
+      (Math.random() - 0.5) * 20
     );
+    // Keep trees away from the path center
+    if (offset.length() > 6) {
+      treeGroup.add(createTree(point.x + offset.x, point.z + offset.z));
+    }
+  }
 
-    // Scroll-driven fox movement
-    const stops = [0, 17, 33, 50, 67, 83, 100];
+  // A few standalone trees for visual interest
+  for (let i = 0; i < 15; i++) {
+    treeGroup.add(createTree(
+      (Math.random() - 0.5) * 140,
+      (Math.random() - 0.5) * 140
+    ));
+  }
 
-    gsap.registerPlugin(ScrollTrigger);
-
-    // ===== Step 4: Info cards appear at each scroll stop =====
-    const cardStops = [
-      { id: 'card-intro', progress: 0 },
-      { id: 'card-about', progress: 0.17 },
-      { id: 'card-projects', progress: 0.33 },
-      { id: 'card-internships', progress: 0.5 },
-      { id: 'card-skills', progress: 0.67 },
-      { id: 'card-contact', progress: 0.83 },
-    ];
-
-    cardStops.forEach(({ id, progress }) => {
-      ScrollTrigger.create({
-        trigger: '#scroll-spacer',
-        start: () => `top top+=${progress * 300}vh`,
-        once: true,
-        onEnter: () => {
-          const card = document.getElementById(id);
-          if (card) card.classList.add('visible');
+  // Fox
+  let fox = null;
+  let foxMixer = null;
+  const loader = new GLTFLoader();
+  loader.load(
+    'assets/models/fox.glb',
+    (gltf) => {
+      fox = gltf.scene;
+      fox.scale.set(0.6, 0.6, 0.6);
+      fox.position.copy(pathPoints[0]);
+      fox.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
         }
       });
-    });
+      scene.add(fox);
 
-    // Camera target point slightly ahead of fox
-    let cameraTarget = new THREE.Vector3();
+      foxMixer = new THREE.AnimationMixer(fox);
+      const walkAction = foxMixer.clipAction(gltf.animations.find(a => a.name === 'Walk'));
+      walkAction.play();
 
+      document.getElementById('loader').classList.add('hidden');
+    },
+    (xhr) => {
+      const pct = Math.round((xhr.loaded / xhr.total) * 100);
+      document.getElementById('loader-bar').style.width = pct + '%';
+      document.getElementById('loader-text').textContent = `Loading forest... ${pct}%`;
+    }
+  );
+
+  // Scroll-driven fox movement
+  const stops = [0, 17, 33, 50, 67, 83, 100];
+
+  // ===== Step 4: Info cards appear at each scroll stop =====
+  const cardStops = [
+    { id: 'card-intro', progress: 0 },
+    { id: 'card-about', progress: 0.17 },
+    { id: 'card-projects', progress: 0.33 },
+    { id: 'card-internships', progress: 0.5 },
+    { id: 'card-skills', progress: 0.67 },
+    { id: 'card-contact', progress: 0.83 },
+  ];
+
+  cardStops.forEach(({ id, progress }) => {
     ScrollTrigger.create({
       trigger: '#scroll-spacer',
-      start: 'top top',
-      end: 'bottom bottom',
-      scrub: 1,
-      onUpdate: (self) => {
-        const p = self.progress; // 0 to 1
-        const idx = Math.floor(p * (pathPoints.length - 1));
-        const clamped = Math.min(idx, pathPoints.length - 1);
-        const ahead = Math.min(clamped + 8, pathPoints.length - 1);
-
-        if (fox) {
-          fox.position.copy(pathPoints[clamped]);
-          fox.lookAt(pathPoints[ahead]);
-          fox.rotation.x = 0;
-          fox.rotation.z = 0;
-
-          // Camera follows behind and above the fox, looking ahead
-          cameraTarget.copy(pathPoints[ahead]).add(new THREE.Vector3(0, 5, 0));
-          camera.position.lerp(new THREE.Vector3(
-            pathPoints[clamped].x,
-            pathPoints[clamped].y + 7,
-            pathPoints[clamped].z + 10
-          ), 0.15);
-          camera.lookAt(cameraTarget);
-        }
+      start: () => `top top+=${progress * 300}vh`,
+      once: true,
+      onEnter: () => {
+        const card = document.getElementById(id);
+        if (card) card.classList.add('visible');
       }
     });
+  });
 
-    function animate() {
-      requestAnimationFrame(animate);
-      if (foxMixer) foxMixer.update(0.016);
-      renderer.render(scene, camera);
+  // Camera target point slightly ahead of fox
+  let cameraTarget = new THREE.Vector3();
+
+  ScrollTrigger.create({
+    trigger: '#scroll-spacer',
+    start: 'top top',
+    end: 'bottom bottom',
+    scrub: 1,
+    onUpdate: (self) => {
+      const p = self.progress; // 0 to 1
+      const idx = Math.floor(p * (pathPoints.length - 1));
+      const clamped = Math.min(idx, pathPoints.length - 1);
+      const ahead = Math.min(clamped + 8, pathPoints.length - 1);
+
+      if (fox) {
+        fox.position.copy(pathPoints[clamped]);
+        fox.lookAt(pathPoints[ahead]);
+        fox.rotation.x = 0;
+        fox.rotation.z = 0;
+
+        // Camera follows behind and above the fox, looking ahead
+        cameraTarget.copy(pathPoints[ahead]).add(new THREE.Vector3(0, 5, 0));
+        camera.position.lerp(new THREE.Vector3(
+          pathPoints[clamped].x,
+          pathPoints[clamped].y + 7,
+          pathPoints[clamped].z + 10
+        ), 0.15);
+        camera.lookAt(cameraTarget);
+      }
     }
-    animate();
+  });
 
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-  </script>
+  function animate() {
+    requestAnimationFrame(animate);
+    if (foxMixer) foxMixer.update(0.016);
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+</script>
 </body>
 </html>
