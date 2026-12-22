@@ -213,6 +213,28 @@
 
     gsap.registerPlugin(ScrollTrigger);
 
+    // ===== Step 4: Info cards appear at each scroll stop =====
+    const cardStops = [
+      { id: 'card-intro', progress: 0 },
+      { id: 'card-about', progress: 0.17 },
+      { id: 'card-projects', progress: 0.33 },
+      { id: 'card-internships', progress: 0.5 },
+      { id: 'card-skills', progress: 0.67 },
+      { id: 'card-contact', progress: 0.83 },
+    ];
+
+    cardStops.forEach(({ id, progress }) => {
+      ScrollTrigger.create({
+        trigger: '#scroll-spacer',
+        start: () => `top top+=${progress * 300}vh`,
+        once: true,
+        onEnter: () => {
+          const card = document.getElementById(id);
+          if (card) card.classList.add('visible');
+        }
+      });
+    });
+
     // Camera target point slightly ahead of fox
     let cameraTarget = new THREE.Vector3();
 
