@@ -23,6 +23,13 @@
     .card p { color: #444; line-height: 1.5; font-size: 0.95rem; }
     .card a { color: #2d5a27; text-decoration: underline; }
 
+    @media (max-width: 768px) {
+      .card { width: 85vw; left: 5vw !important; right: auto !important; top: auto !important; }
+      #card-about, #card-internships, #card-contact { left: 5vw !important; right: auto !important; top: auto !important; }
+      .skip-btn { top: 0.5rem; right: 0.5rem; padding: 0.4rem 0.8rem; font-size: 0.85rem; }
+      #scroll-spacer { height: 350vh; }
+    }
+
     /* Loading screen */
     #loader { position: fixed; inset: 0; background: #2d5a27; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; transition: opacity 0.8s ease; }
     #loader.hidden { opacity: 0; pointer-events: none; }
@@ -34,7 +41,10 @@
 
   <div id="loader">
     <div class="spinner"></div>
-    <div>Loading forest...</div>
+    <div id="loader-text">Loading forest...</div>
+    <div id="loader-progress" style="margin-top:1rem;width:200px;height:6px;background:rgba(255,255,255,0.2);border-radius:3px;overflow:hidden;">
+      <div id="loader-bar" style="width:0%;height:100%;background:#fff;transition:width 0.1s;"></div>
+    </div>
   </div>
 
   <div class="ui-overlay">
@@ -189,24 +199,32 @@
     let foxMixer = null;
     let walkAction = null;
     const loader = new THREE.GLTFLoader();
-    loader.load('assets/models/fox.glb', (gltf) => {
-      fox = gltf.scene;
-      fox.scale.set(0.6, 0.6, 0.6);
-      fox.position.copy(pathPoints[0]);
-      fox.traverse((child) => {
-        if (child.isMesh) {
-          child.castShadow = true;
-          child.receiveShadow = true;
-        }
-      });
-      scene.add(fox);
+    loader.load(
+      'assets/models/fox.glb',
+      (gltf) => {
+        fox = gltf.scene;
+        fox.scale.set(0.6, 0.6, 0.6);
+        fox.position.copy(pathPoints[0]);
+        fox.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+          }
+        });
+        scene.add(fox);
 
-      foxMixer = new THREE.AnimationMixer(fox);
-      walkAction = foxMixer.clipAction(gltf.animations.find(a => a.name === 'Walk'));
-      walkAction.play();
+        foxMixer = new THREE.AnimationMixer(fox);
+        walkAction = foxMixer.clipAction(gltf.animations.find(a => a.name === 'Walk'));
+        walkAction.play();
 
-      document.getElementById('loader').classList.add('hidden');
-    });
+        document.getElementById('loader').classList.add('hidden');
+      },
+      (xhr) => {
+        const pct = Math.round((xhr.loaded / xhr.total) * 100);
+        document.getElementById('loader-bar').style.width = pct + '%';
+        document.getElementById('loader-text').textContent = `Loading forest... ${pct}%`;
+      }
+    );
 
     // Scroll-driven fox movement
     const stops = [0, 17, 33, 50, 67, 83, 100];
